@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router";
 import Home from "./pages/Home";
 import RecipeLayout from "./pages/RecipeLayout";
@@ -9,6 +10,8 @@ import Ingredients from "./pages/Ingredients";
 import Instructions from "./pages/Instructions";
 
 export default function App() {
+  const [recipes, setRecipes] = useState([]);
+
   return (
     <BrowserRouter>
       <Routes>
@@ -17,7 +20,10 @@ export default function App() {
           {/* Index route */}
           <Route index element={<Home />} />
           <Route path="home" element={<Navigate replace to="/" />} />
-          <Route path="recipes" element={<RecipesList />} />
+          <Route
+            path="recipes"
+            element={<RecipesList recipes={recipes} setRecipes={setRecipes} />}
+          />
           <Route path="recipes/:id" element={<RecipeLayout />}>
             <Route
               index

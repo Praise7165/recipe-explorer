@@ -1,15 +1,46 @@
-import { Outlet, useParams, useNavigate, Navigate } from "react-router";
-import { fakeRecipes } from "../data/fakeRecipes";
-import { recipeFn } from "../functions/recipeFn";
+import { useState, useEffect } from "react";
+import { Outlet, useParams, useNavigate, useMatch } from "react-router";
 import NavLinkElement from "../components/NavLinkElement";
 
 function RecipeLayout() {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const recipe = recipeFn(fakeRecipes, id);
+  const [recipe, setRecipe] = useState(null);
+  const [error, setError] = useState("");
 
-  if (recipe === undefined) return <Navigate to="/recipes" />;
+  // check if we are in the index route
+  const isIndexRoute = useMatch("/recipes/:id");
+
+  useEffect(() => {
+    async function fetchRecipes() {
+      setRecipe(null);
+      setError("");
+
+      try {
+        const res = await fetch(`https://dummyjson.com/recipes/${id}`);
+
+        if (!res.ok) {
+          navigate("/recipes");
+          throw new Error("Failed to fetch");
+        }
+
+        const data = await res.json();
+
+        console.log(data);
+        setRecipe(data);
+      } catch (err) {
+        console.error(err);
+        setError(err.message);
+      }
+    }
+
+    if (isIndexRoute) fetchRecipes();
+  }, [id, navigate, isIndexRoute]);
+
+  if (recipe === null) return <p>Loading...</p>;
+
+  if (error) return <p>{error}</p>;
 
   return (
     <div>

@@ -10,6 +10,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding-block: 6rem;
 }
 
 .app > div {
@@ -33,4 +34,25 @@ nav {
 .recipe-tabs {
   margin-top: 2rem;
   margin-bottom: 0.875rem;
+}
+
+.filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+.filter-link {
+  border: 1px solid whitesmoke;
+  padding: 0.25rem;
+  border-radius: 0.25rem;
+  text-decoration: none;
+}
+
+.filter-link:hover,
+.filter-link:focus,
+.focused {
+  background-color: whitesmoke;
 }
