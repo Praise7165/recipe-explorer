@@ -1,16 +1,16 @@
-import { useState, useEffect } from "react";
-import { Link, useSearchParams } from "react-router";
+import {
+  Link,
+  useSearchParams,
+  useLoaderData,
+  useNavigate,
+} from "react-router";
+import { fetchRecipes } from "../utils/fetchList";
 
-function RecipesList({ recipes, setRecipes }) {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
+function RecipesList() {
+  const { recipes, cuisines } = useLoaderData();
   const [searchParams] = useSearchParams();
   const filteredRecipes = filterRecipes();
-  const cuisines = recipes.reduce((acc, item) => {
-    const key = item.cuisine;
-    if (!acc.includes(key)) return [...acc, key];
-    return acc;
-  }, []);
+  const navigate = useNavigate();
 
   const cuisineFound = cuisines.includes(searchParams.get("cuisine"));
 
@@ -22,33 +22,7 @@ function RecipesList({ recipes, setRecipes }) {
       );
   }
 
-  useEffect(() => {
-    async function fetchRecipes() {
-      try {
-        setIsLoading(true);
-        setError("");
-        const res = await fetch(`https://dummyjson.com/recipes`);
-
-        if (!res.ok) throw new Error("Failed to fetch");
-
-        const data = await res.json();
-
-        setRecipes(data.recipes);
-      } catch (err) {
-        console.error(err);
-        setError(err.message);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-
-    if (recipes.length > 0) return;
-    else fetchRecipes();
-  }, [recipes.length, setRecipes]);
-
-  if (isLoading) return <p>Loading...</p>;
-
-  if (error) return <p>{error}</p>;
+  // if (error) return <p>{error}</p>;
 
   return (
     <div className="recipes-list">
@@ -76,12 +50,21 @@ function RecipesList({ recipes, setRecipes }) {
         </div>
       )}
 
-      <h3>Available Recipes</h3>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <h3>Available Recipes</h3>
+        <button onClick={() => navigate("new")}>Add New</button>
+      </div>
       {searchParams.get("cuisine") && !cuisineFound && <p>No recipes found</p>}
       <ul>
         {filteredRecipes.map((recipe) => (
           <li key={recipe.id}>
-            <Link to={`${recipe.id}`}>{recipe.name}</Link> &bull;{" "}
+            <Link to={`${recipe.id}/ingredients`}>{recipe.name}</Link> &bull;{" "}
             <span>{recipe.prepTimeMinutes} mins prep</span> &bull;{" "}
             <span>{recipe.cookTimeMinutes} mins cook</span>
           </li>
@@ -89,6 +72,17 @@ function RecipesList({ recipes, setRecipes }) {
       </ul>
     </div>
   );
+}
+
+export async function loader() {
+  const recipes = await fetchRecipes();
+  const cuisines = recipes.reduce((acc, item) => {
+    const key = item.cuisine;
+    if (!acc.includes(key)) return [...acc, key];
+    return acc;
+  }, []);
+
+  return { recipes, cuisines };
 }
 
 export default RecipesList;

@@ -1,41 +1,60 @@
-import { useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router";
-import Home from "./pages/Home";
-import RecipeLayout from "./pages/RecipeLayout";
-import RecipesList from "./pages/RecipesList";
-import About from "./pages/About";
-import PageNotFound from "./pages/PageNotFound";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
 import AppLayout from "./pages/AppLayout";
+import Home from "./pages/Home";
+import RecipesList, { loader as recipesLoader } from "./pages/RecipesList";
+import RecipeLayout, { loader as recipeLoader } from "./pages/RecipeLayout";
 import Ingredients from "./pages/Ingredients";
 import Instructions from "./pages/Instructions";
+import About from "./pages/About";
+import RouteError from "./components/RouteError";
+import AddNewRecipe from "./pages/AddNewRecipe";
 
+const router = createBrowserRouter([
+  {
+    // Layout route
+    Component: AppLayout,
+    errorElement: <RouteError />,
+    children: [
+      {
+        path: "/",
+        children: [
+          {
+            index: true,
+            Component: Home,
+          },
+          { path: "home", Component: Home },
+        ],
+      },
+
+      {
+        path: "recipes",
+        Component: RecipesList,
+        loader: recipesLoader,
+        errorElement: <RouteError />,
+      },
+
+      {
+        Component: RecipeLayout,
+        loader: recipeLoader,
+        errorElement: <RouteError />,
+        children: [
+          {
+            path: "recipes/:id/ingredients",
+            index: true,
+            Component: Ingredients,
+          },
+          {
+            path: "recipes/:id/instructions",
+            Component: Instructions,
+          },
+        ],
+      },
+      { path: "about", Component: About },
+      { path: "recipes/new", Component: AddNewRecipe },
+    ],
+  },
+]);
 export default function App() {
-  const [recipes, setRecipes] = useState([]);
-
-  return (
-    <BrowserRouter>
-      <Routes>
-        {/* Layout route */}
-        <Route element={<AppLayout />}>
-          {/* Index route */}
-          <Route index element={<Home />} />
-          <Route path="home" element={<Navigate replace to="/" />} />
-          <Route
-            path="recipes"
-            element={<RecipesList recipes={recipes} setRecipes={setRecipes} />}
-          />
-          <Route path="recipes/:id" element={<RecipeLayout />}>
-            <Route
-              index
-              element={<Navigate replace={true} to="ingredients" />}
-            />
-            <Route path="ingredients" element={<Ingredients />} />
-            <Route path="instructions" element={<Instructions />} />
-          </Route>
-          <Route path="about" element={<About />} />
-          <Route path="*" element={<PageNotFound />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
-  );
+  return <RouterProvider router={router} />;
 }

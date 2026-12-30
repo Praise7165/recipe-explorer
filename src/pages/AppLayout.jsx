@@ -1,6 +1,9 @@
-import { Outlet } from "react-router";
+import { Outlet, useNavigation } from "react-router";
 import NavLinkElement from "../components/NavLinkElement";
 export default function AppLayout() {
+  const navigation = useNavigation();
+  const isLoading = navigation.state === "loading";
+
   // THIS IS A CLASSIC EXAMPLE OF A LAYOUT ROUTE
   return (
     <div className="app">
@@ -13,7 +16,7 @@ export default function AppLayout() {
           </ul>
         </nav>
 
-        <Outlet />
+        {isLoading ? <p>Loading...</p> : <Outlet />}
       </div>
     </div>
   );
