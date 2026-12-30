@@ -44,7 +44,8 @@ nav {
   margin-bottom: 2rem;
 }
 
-.filter-link {
+.filter-link,
+.add-btn {
   border: 1px solid whitesmoke;
   padding: 0.25rem;
   border-radius: 0.25rem;
@@ -53,6 +54,8 @@ nav {
 
 .filter-link:hover,
 .filter-link:focus,
-.focused {
+.focused,
+.add-btn:hover,
+.add-btn:active {
   background-color: whitesmoke;
 }

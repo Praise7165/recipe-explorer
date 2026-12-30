@@ -3,7 +3,7 @@ import { Form } from "react-router";
 export default function AddNewRecipe() {
   return (
     <Form>
-      <h1>Form Header</h1>
+      <h1>Add a new recipe</h1>
       <div>
         <label htmlFor="recipe-name">Recipe Name</label>
         <br />

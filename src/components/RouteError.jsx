@@ -2,12 +2,11 @@ import { useRouteError, isRouteErrorResponse } from "react-router";
 
 export default function RouteError() {
   let error = useRouteError();
+
   if (isRouteErrorResponse(error)) {
     return (
       <>
-        <h1>
-          {error.status} {error.statusText}
-        </h1>
+        <h1>{error.status || error.statusText} Error</h1>
         <p>{error.data}</p>
       </>
     );

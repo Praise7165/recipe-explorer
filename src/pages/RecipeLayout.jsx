@@ -1,10 +1,8 @@
-import { Outlet, useParams, useNavigate, useLoaderData } from "react-router";
+import { Outlet, useNavigate, useLoaderData } from "react-router";
 import NavLinkElement from "../components/NavLinkElement";
-import { fetchRecipe } from "../utils/fetchList";
 
 function RecipeLayout() {
   const navigate = useNavigate();
-  const { id } = useParams();
 
   const recipe = useLoaderData();
 
@@ -29,13 +27,13 @@ function RecipeLayout() {
       <ul className="navlinks recipe-tabs">
         <NavLinkElement
           pageName="Ingredients"
-          pageLink={`recipes/${id}/ingredients`}
+          pageLink="ingredients"
           color="green"
           replace
         />
         <NavLinkElement
           pageName="Instructions"
-          pageLink={`recipes/${id}/instructions`}
+          pageLink="instructions"
           color="green"
           replace
         />
@@ -43,12 +41,6 @@ function RecipeLayout() {
       <Outlet context={recipe} />
     </div>
   );
-}
-
-export async function loader({ params }) {
-  const recipe = await fetchRecipe(params.id);
-  console.log(recipe);
-  return recipe;
 }
 
 export default RecipeLayout;

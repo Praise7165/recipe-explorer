@@ -1,14 +1,17 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, redirect } from "react-router";
 import { RouterProvider } from "react-router/dom";
+import { recipeLoader } from "./utils/recipeLoader";
+import { recipesLoader } from "./utils/recipesLoader";
 import AppLayout from "./pages/AppLayout";
 import Home from "./pages/Home";
-import RecipesList, { loader as recipesLoader } from "./pages/RecipesList";
-import RecipeLayout, { loader as recipeLoader } from "./pages/RecipeLayout";
+import RecipesList from "./pages/RecipesList";
+import RecipeLayout from "./pages/RecipeLayout";
 import Ingredients from "./pages/Ingredients";
 import Instructions from "./pages/Instructions";
 import About from "./pages/About";
 import RouteError from "./components/RouteError";
 import AddNewRecipe from "./pages/AddNewRecipe";
+import PageNotFound from "./pages/PageNotFound";
 
 const router = createBrowserRouter([
   {
@@ -17,13 +20,12 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       {
-        path: "/",
         children: [
           {
             index: true,
             Component: Home,
           },
-          { path: "home", Component: Home },
+          { path: "home", loader: () => redirect("/") },
         ],
       },
 
@@ -32,26 +34,36 @@ const router = createBrowserRouter([
         Component: RecipesList,
         loader: recipesLoader,
         errorElement: <RouteError />,
+        shouldRevalidate: ({
+          currentUrl,
+          nextUrl,
+          defaultShouldRevalidate,
+        }) => {
+          if (currentUrl.pathname === nextUrl.pathname) return false;
+          return defaultShouldRevalidate;
+        },
       },
 
       {
+        path: "recipes/:id",
         Component: RecipeLayout,
         loader: recipeLoader,
         errorElement: <RouteError />,
         children: [
+          { index: true, loader: () => redirect("ingredients") },
           {
-            path: "recipes/:id/ingredients",
-            index: true,
+            path: "ingredients",
             Component: Ingredients,
           },
           {
-            path: "recipes/:id/instructions",
+            path: "instructions",
             Component: Instructions,
           },
         ],
       },
       { path: "about", Component: About },
       { path: "recipes/new", Component: AddNewRecipe },
+      { path: "*", Component: PageNotFound },
     ],
   },
 ]);

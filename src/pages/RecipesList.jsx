@@ -1,28 +1,19 @@
-import {
-  Link,
-  useSearchParams,
-  useLoaderData,
-  useNavigate,
-} from "react-router";
-import { fetchRecipes } from "../utils/fetchList";
+import { Link, useSearchParams, useLoaderData } from "react-router";
 
 function RecipesList() {
   const { recipes, cuisines } = useLoaderData();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const filteredRecipes = filterRecipes();
-  const navigate = useNavigate();
 
-  const cuisineFound = cuisines.includes(searchParams.get("cuisine"));
+  const getCuisine = searchParams.get("cuisine");
+
+  const cuisineFound = cuisines.includes(getCuisine);
 
   function filterRecipes() {
-    if (searchParams.get("cuisine") === null) return recipes;
-    else
-      return recipes.filter(
-        (item) => item.cuisine === searchParams.get("cuisine"),
-      );
+    const getCuisine = searchParams.get("cuisine");
+    if (getCuisine === null) return recipes;
+    else return recipes.filter((item) => item.cuisine === getCuisine);
   }
-
-  // if (error) return <p>{error}</p>;
 
   return (
     <div className="recipes-list">
@@ -33,19 +24,18 @@ function RecipesList() {
           <Link
             to={`/recipes`}
             replace
-            className={`filter-link ${searchParams.get("cuisine") === null ? "focused" : ""}`}
+            className={`filter-link ${getCuisine === null ? "focused" : ""}`}
           >
             All
           </Link>
           {cuisines.map((item) => (
-            <Link
-              to={`/recipes?cuisine=${item}`}
-              replace
-              className={`filter-link ${searchParams.get("cuisine") === item ? "focused" : ""}`}
+            <div
+              className={`filter-link ${getCuisine === item ? "focused" : ""}`}
               key={item}
+              onClick={() => setSearchParams({ cuisine: `${item}` })}
             >
               {item}
-            </Link>
+            </div>
           ))}
         </div>
       )}
@@ -58,9 +48,11 @@ function RecipesList() {
         }}
       >
         <h3>Available Recipes</h3>
-        <button onClick={() => navigate("new")}>Add New</button>
+        <Link to="new" className="add-btn">
+          Add New
+        </Link>
       </div>
-      {searchParams.get("cuisine") && !cuisineFound && <p>No recipes found</p>}
+      {getCuisine && !cuisineFound && <p>No recipes found</p>}
       <ul>
         {filteredRecipes.map((recipe) => (
           <li key={recipe.id}>
@@ -72,17 +64,6 @@ function RecipesList() {
       </ul>
     </div>
   );
-}
-
-export async function loader() {
-  const recipes = await fetchRecipes();
-  const cuisines = recipes.reduce((acc, item) => {
-    const key = item.cuisine;
-    if (!acc.includes(key)) return [...acc, key];
-    return acc;
-  }, []);
-
-  return { recipes, cuisines };
 }
 
 export default RecipesList;
