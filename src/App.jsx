@@ -10,7 +10,7 @@ import Ingredients from "./pages/Ingredients";
 import Instructions from "./pages/Instructions";
 import About from "./pages/About";
 import RouteError from "./components/RouteError";
-import AddNewRecipe from "./pages/AddNewRecipe";
+import AddNewRecipe, { AddRecipeAction } from "./pages/AddNewRecipe";
 import PageNotFound from "./pages/PageNotFound";
 
 const router = createBrowserRouter([
@@ -32,6 +32,7 @@ const router = createBrowserRouter([
       {
         path: "recipes",
         Component: RecipesList,
+        // loader are used to read data
         loader: recipesLoader,
         errorElement: <RouteError />,
         shouldRevalidate: ({
@@ -62,7 +63,8 @@ const router = createBrowserRouter([
         ],
       },
       { path: "about", Component: About },
-      { path: "recipes/new", Component: AddNewRecipe },
+      // actions are used to write or mutate data
+      { path: "recipes/new", Component: AddNewRecipe, action: AddRecipeAction },
       { path: "*", Component: PageNotFound },
     ],
   },

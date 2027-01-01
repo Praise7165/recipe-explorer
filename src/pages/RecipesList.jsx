@@ -3,14 +3,10 @@ import { Link, useSearchParams, useLoaderData } from "react-router";
 function RecipesList() {
   const { recipes, cuisines } = useLoaderData();
   const [searchParams, setSearchParams] = useSearchParams();
-  const filteredRecipes = filterRecipes();
-
   const getCuisine = searchParams.get("cuisine");
-
   const cuisineFound = cuisines.includes(getCuisine);
-
+  const filteredRecipes = filterRecipes();
   function filterRecipes() {
-    const getCuisine = searchParams.get("cuisine");
     if (getCuisine === null) return recipes;
     else return recipes.filter((item) => item.cuisine === getCuisine);
   }
