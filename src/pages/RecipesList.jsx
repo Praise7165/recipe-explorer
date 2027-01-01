@@ -21,17 +21,19 @@ function RecipesList() {
             to={`/recipes`}
             replace
             className={`filter-link ${getCuisine === null ? "focused" : ""}`}
+            defaultShouldRevalidate={false}
           >
             All
           </Link>
           {cuisines.map((item) => (
-            <div
+            <Link
+              to={`/recipes?cuisine=${item}`}
               className={`filter-link ${getCuisine === item ? "focused" : ""}`}
               key={item}
-              onClick={() => setSearchParams({ cuisine: `${item}` })}
+              defaultShouldRevalidate={false}
             >
               {item}
-            </div>
+            </Link>
           ))}
         </div>
       )}

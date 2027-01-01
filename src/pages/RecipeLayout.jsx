@@ -3,12 +3,14 @@ import NavLinkElement from "../components/NavLinkElement";
 
 function RecipeLayout() {
   const navigate = useNavigate();
-
   const recipe = useLoaderData();
 
   return (
     <div>
-      <button onClick={() => navigate(-1)}>&larr; Back</button>
+      <button onClick={() => navigate(-1, { defaultShouldRevalidate: false })}>
+        &larr; Back
+      </button>
+
       <div>
         <h3>{recipe.name}</h3>
         <p>

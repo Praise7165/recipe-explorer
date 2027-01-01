@@ -35,14 +35,6 @@ const router = createBrowserRouter([
         // loader are used to read data
         loader: recipesLoader,
         errorElement: <RouteError />,
-        shouldRevalidate: ({
-          currentUrl,
-          nextUrl,
-          defaultShouldRevalidate,
-        }) => {
-          if (currentUrl.pathname === nextUrl.pathname) return false;
-          return defaultShouldRevalidate;
-        },
       },
 
       {
