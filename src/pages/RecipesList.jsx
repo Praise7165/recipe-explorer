@@ -1,7 +1,8 @@
-import { Link, useSearchParams, useLoaderData } from "react-router";
+import { Link, useSearchParams, useRouteLoaderData } from "react-router";
 
 function RecipesList() {
-  const { recipes, cuisines } = useLoaderData();
+  const { recipes, cuisines } = useRouteLoaderData("recipes");
+
   const [searchParams, setSearchParams] = useSearchParams();
   const getCuisine = searchParams.get("cuisine");
   const cuisineFound = cuisines.includes(getCuisine);

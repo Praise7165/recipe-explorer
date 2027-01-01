@@ -10,7 +10,7 @@ import Ingredients from "./pages/Ingredients";
 import Instructions from "./pages/Instructions";
 import About from "./pages/About";
 import RouteError from "./components/RouteError";
-import AddNewRecipe, { AddRecipeAction } from "./pages/AddNewRecipe";
+import AddNewRecipe, { addRecipeAction } from "./pages/AddNewRecipe";
 import PageNotFound from "./pages/PageNotFound";
 
 const router = createBrowserRouter([
@@ -31,32 +31,47 @@ const router = createBrowserRouter([
 
       {
         path: "recipes",
-        Component: RecipesList,
+        id: "recipes",
         // loader are used to read data
         loader: recipesLoader,
-        errorElement: <RouteError />,
-      },
-
-      {
-        path: "recipes/:id",
-        Component: RecipeLayout,
-        loader: recipeLoader,
+        // data should only be reloaded in this route and its children only if there is a form method.
+        shouldRevalidate: ({ formMethod, defaultShouldRevalidate }) =>
+          formMethod ? defaultShouldRevalidate : false,
         errorElement: <RouteError />,
         children: [
-          { index: true, loader: () => redirect("ingredients") },
           {
-            path: "ingredients",
-            Component: Ingredients,
+            index: true,
+            Component: RecipesList,
+          },
+          // actions are used to write or mutate data
+          {
+            path: "new",
+            Component: AddNewRecipe,
+            action: addRecipeAction,
           },
           {
-            path: "instructions",
-            Component: Instructions,
+            path: ":id",
+            id: "recipe",
+            Component: RecipeLayout,
+            loader: recipeLoader,
+            errorElement: <RouteError />,
+            children: [
+              { index: true, loader: () => redirect("ingredients") },
+              {
+                path: "ingredients",
+                Component: Ingredients,
+              },
+              {
+                path: "instructions",
+                Component: Instructions,
+              },
+            ],
           },
         ],
       },
+
       { path: "about", Component: About },
-      // actions are used to write or mutate data
-      { path: "recipes/new", Component: AddNewRecipe, action: AddRecipeAction },
+
       { path: "*", Component: PageNotFound },
     ],
   },

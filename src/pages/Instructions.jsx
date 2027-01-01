@@ -1,7 +1,7 @@
-import { useOutletContext } from "react-router";
+import { useRouteLoaderData } from "react-router";
 
 function Instructions() {
-  const recipe = useOutletContext();
+  const recipe = useRouteLoaderData("recipe");
 
   return (
     <ol>

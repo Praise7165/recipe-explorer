@@ -7,9 +7,7 @@ function RecipeLayout() {
 
   return (
     <div>
-      <button onClick={() => navigate(-1, { defaultShouldRevalidate: false })}>
-        &larr; Back
-      </button>
+      <button onClick={() => navigate(-1)}>&larr; Back</button>
 
       <div>
         <h3>{recipe.name}</h3>
@@ -40,7 +38,7 @@ function RecipeLayout() {
           replace
         />
       </ul>
-      <Outlet context={recipe} />
+      <Outlet />
     </div>
   );
 }

@@ -8,8 +8,6 @@ export default function AddNewRecipe() {
   // we use action data to collect anything we return from our action function other than the redirect
   let errors = useActionData();
 
-  console.log(errors);
-
   return (
     <Form action="/recipes/new" method="POST" className="add-new">
       <h1>Add a new recipe</h1>
@@ -26,19 +24,19 @@ export default function AddNewRecipe() {
         {errors?.cuisine && <p style={{ color: "red" }}>{errors.cuisine}</p>}
       </div>
       <div>
-        <label htmlFor="prep-time">Prep time</label>
+        <label htmlFor="prep-time">Prep time (In mins)</label>
         <br />
-        <input type="text" name="prepTimeMinutes" id="prep-time" />
+        <input type="number" min="1" name="prepTimeMinutes" id="prep-time" />
       </div>
       <div>
-        <label htmlFor="cook-time">Cook time</label>
+        <label htmlFor="cook-time">Cook time (In mins)</label>
         <br />
-        <input type="text" name="cookTimeMinutes" id="cook-time" />
+        <input type="number" min="1" name="cookTimeMinutes" id="cook-time" />
       </div>
       <div>
         <label htmlFor="servings">Servings</label>
         <br />
-        <input type="text" name="servings" id="servings" />
+        <input type="number" min="1" name="servings" id="servings" />
       </div>
       <div>
         <label htmlFor="ingredients">Ingredients (comma seperated)</label>
@@ -63,6 +61,7 @@ export default function AddNewRecipe() {
         ></textarea>
       </div>
 
+      {errors?.form && <p style={{ color: "red" }}>{errors.form}</p>}
       <button type="submit" disabled={isSubmitting}>
         {isSubmitting ? "Creating recipe" : "Create recipe"}
       </button>
@@ -71,7 +70,7 @@ export default function AddNewRecipe() {
 }
 
 // As soon as the form is submitted, the request created by the form will be intercepted by the action function
-export async function AddRecipeAction({ request }) {
+export async function addRecipeAction({ request }) {
   let formData = await request.formData();
 
   // convert a [key, value] pair array to js object
@@ -83,8 +82,14 @@ export async function AddRecipeAction({ request }) {
     prepTimeMinutes: Number(data.prepTimeMinutes),
     cookTimeMinutes: Number(data.cookTimeMinutes),
     servings: Number(data.servings),
-    ingredients: data.ingredients.split(","),
-    instructions: data.instructions.split("\n"),
+    ingredients: data.ingredients
+      .split(",")
+      .map((i) => i.trim().charAt(0).toUpperCase() + i.trim().slice(1))
+      .filter(Boolean),
+    instructions: data.instructions
+      .split(/\r?\n/)
+      .map((i) => i.trim().charAt(0).toUpperCase() + i.trim().slice(1) + ".")
+      .filter(Boolean),
   };
 
   // Error handling
@@ -97,7 +102,13 @@ export async function AddRecipeAction({ request }) {
   if (Object.keys(errors).length > 0) return errors;
 
   // if there is no error, create a new recipe and redirect
-  const newRecipe = await createRecipe(recipe);
+  try {
+    await createRecipe(recipe);
+  } catch (err) {
+    // a thrown error goes to the errorElement while a returned error goes to the actionData
+    console.error(err);
+    return { form: "Couldn't save the recipe. Please try again" };
+  }
 
   return redirect(`/recipes`);
 }
